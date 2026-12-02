@@ -16,8 +16,9 @@ const result=id?await db.from("shop_ads").update(payload).eq("id",id):await db.f
 if(result.error){say("Could not save ad: "+result.error.message);return;}say("Ad saved.");reset();loadAds();});
 $("reset").addEventListener("click",reset);
 async function init(){const {data:{session}}=await db.auth.getSession();if(!session){say("Please sign in to Nemawashi first, then reopen this page.");return;}
-const {data:profile,error}=await db.from("profiles").select("is_staff").eq("id",session.user.id).maybeSingle();
-if(error||!profile?.is_staff){say("Access restricted. This page is available to authorized Nemawashi staff only.");return;}
+const {data:employees,error}=await db.from("employees").select("id,employee_roles(role_id,roles(slug))").eq("user_id",session.user.id).eq("active",true);
+const authorized=!error&&(employees||[]).some(e=>(e.employee_roles||[]).some(er=>["super-administrator","administrator"].includes(er.roles?.slug)));
+if(!authorized){say("Access restricted. This page is available to Nemawashi administrators only.");return;}
 $("manager").classList.remove("hidden");say("Signed in · authorized staff access");loadAds();}
 init();
 })();
