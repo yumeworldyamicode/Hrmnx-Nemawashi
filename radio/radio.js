@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   grid.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(stations.find(s=>s.id===b.dataset.edit))));
  }
  async function loadStations(){
-  const {data,error}=await supabaseClient.from("nemawashi_radio_stations").select("*,songs:nemawashi_radio_station_songs(*),artists:nemawashi_radio_station_artists(*),specials:nemawashi_radio_station_specials(*),highlights:nemawashi_radio_artist_highlights(*)").order("created_at",{ascending:false});
+  const {data,error}=await supabaseClient.from("nemawashi_radio_stations").select("*,songs:nemawashi_radio_station_songs(*),artists:nemawashi_radio_station_artists(*),specials:nemawashi_radio_station_specials(*),highlights:nemawashi_radio_artist_highlights(*),separators:nemawashi_radio_separators(*)").order("created_at",{ascending:false});
   if(error)throw error;stations=data||[];render();
  }
  async function save(event){
@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", async () => {
    if(!user)throw new Error("Sign in to create or manage a station.");
    const name=$("#station-name").value.trim(),slug=slugify($("#station-slug").value||name);if(!name||!slug)throw new Error("Add a station name and URL.");
    const avatar=await artwork($("#station-avatar").files[0],"avatar"),banner=await artwork($("#station-banner").files[0],"banner");
-   const payload={owner_id:user.id,name,slug,description:$("#station-description").value.trim(),genre:$("#station-genre").value,is_published:$("#station-published").checked,updated_at:new Date().toISOString()};
+   const payload={owner_id:user.id,name,slug,description:$("#station-description").value.trim(),genre:$("#station-genre").value,is_published:$("#station-published").checked,separator_mode:$("#separator-mode").value,song_separator_overlap_ms:Number($("#song-separator-overlap").value)||0,separator_song_overlap_ms:Number($("#separator-song-overlap").value)||0,song_fade_in_ms:Number($("#song-fade").value)||0,separator_fade_in_ms:Number($("#separator-fade-in").value)||0,separator_fade_out_ms:Number($("#separator-fade-out").value)||0,updated_at:new Date().toISOString()};
    if(avatar)payload.avatar_url=avatar;if(banner)payload.banner_url=banner;
    let stationId=editing?.id;
    if(editing){const {error}=await supabaseClient.from("nemawashi_radio_stations").update(payload).eq("id",stationId);if(error)throw error;}
