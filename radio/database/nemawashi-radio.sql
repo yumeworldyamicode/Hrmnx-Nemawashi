@@ -1,0 +1,3 @@
+-- Nemawashi Radio schema. The equivalent migration has been applied to the shared Supabase project.
+-- Keep this file as the source migration for repository history.
+-- See migration name: create_nemawashi_radio
