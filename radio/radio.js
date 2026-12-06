@@ -19,7 +19,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("#highlight-options").innerHTML=artists.map(x=>'<div class="highlight-row"><strong>'+esc(x.artist_name)+'</strong>'+days.map((day,i)=>'<label title="'+day+'"><input type="checkbox" name="highlight" data-artist="'+esc(x.id)+'" value="'+i+'" aria-label="'+day+'"></label>').join("")+'</div>').join("")||'<p class="muted">No artists available.</p>';
  }
  function selected(name){return [...form.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value);}
- async function artwork(file,kind){
+function renderSeparators(items){const box=$("#separator-list");if(!box)return;box.innerHTML=items.length?items.map(x=>'<label class="option"><input type="checkbox" name="existing-separators" value="'+esc(x.id)+'" '+(x.enabled!==false?'checked':'')+'>'+esc(x.title||"Station separator")+' <small>· '+(x.duration_seconds?Number(x.duration_seconds).toFixed(1)+" sec":"duration pending")+'</small></label>').join(""):'<p class="muted">No separators uploaded yet.</p>';}
+ async function packSeparator(file){const ctx=new (window.AudioContext||window.webkitAudioContext)();let duration;try{duration=(await ctx.decodeAudioData(await file.arrayBuffer())).duration;}finally{await ctx.close();}const audio=new Uint8Array(await file.arrayBuffer()),meta=new TextEncoder().encode(JSON.stringify({format:"nemawashi-seperator",version:1,filename:file.name,mime:"audio/wav",duration_seconds:duration})),out=new Uint8Array(12+meta.length+audio.length);out.set(new TextEncoder().encode("NMWSEPR1"),0);new DataView(out.buffer).setUint32(8,meta.length,true);out.set(meta,12);out.set(audio,12+meta.length);return {blob:new Blob([out],{type:"application/octet-stream"}),duration};}
+  async function artwork(file,kind){
   if(!file)return null;if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Artwork must be JPG, PNG or WebP.");
   if(file.size>12*1024*1024)throw new Error("Artwork must be 12 MB or smaller.");
   const ext=file.type.split("/")[1].replace("jpeg","jpg"),path=user.id+"/"+crypto.randomUUID()+"-"+kind+"."+ext;
@@ -34,7 +36,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   resetForm();editing=station;
   if(station){
    $("#dialog-title").textContent="Edit station";$("#station-name").value=station.name;$("#station-slug").value=station.slug;$("#station-slug").disabled=true;
-   $("#station-description").value=station.description||"";$("#station-genre").value=station.genre||"Mixed";$("#station-published").checked=station.is_published;
+   $("#station-description").value=station.description||"";$("#station-genre").value=station.genre||"Mixed";$("#station-published").checked=station.is_published;$("#separator-mode").value=station.separator_mode||"random";$("#song-separator-overlap").value=station.song_separator_overlap_ms||0;$("#separator-song-overlap").value=station.separator_song_overlap_ms||0;$("#song-fade").value=station.song_fade_in_ms||0;$("#separator-fade-in").value=station.separator_fade_in_ms||0;$("#separator-fade-out").value=station.separator_fade_out_ms||0;renderSeparators(station.separators||[]);
    (station.songs||[]).forEach(x=>{const el=form.querySelector('input[name="songs"][value="'+CSS.escape(x.song_id)+'"]');if(el)el.checked=x.enabled;});
    (station.artists||[]).forEach(x=>{const el=form.querySelector('input[name="artists"][value="'+CSS.escape(x.home_artist_id)+'"]');if(el)el.checked=x.enabled;});
    (station.specials||[]).forEach(x=>{const el=form.querySelector('input[name="specials"][value="'+CSS.escape(x.dem_slug)+'"]');if(el)el.checked=x.enabled;});
@@ -48,7 +50,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   grid.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>openEditor(stations.find(s=>s.id===b.dataset.edit))));
  }
  async function loadStations(){
-  const {data,error}=await supabaseClient.from("nemawashi_radio_stations").select("*,songs:nemawashi_radio_station_songs(*),artists:nemawashi_radio_station_artists(*),specials:nemawashi_radio_station_specials(*),highlights:nemawashi_radio_artist_highlights(*)").order("created_at",{ascending:false});
+  const {data,error}=await supabaseClient.from("nemawashi_radio_stations").select("*,songs:nemawashi_radio_station_songs(*),artists:nemawashi_radio_station_artists(*),specials:nemawashi_radio_station_specials(*),highlights:nemawashi_radio_artist_highlights(*),separators:nemawashi_radio_separators(*)").order("created_at",{ascending:false});
   if(error)throw error;stations=data||[];render();
  }
  async function save(event){
@@ -57,7 +59,7 @@ document.addEventListener("DOMContentLoaded", async () => {
    if(!user)throw new Error("Sign in to create or manage a station.");
    const name=$("#station-name").value.trim(),slug=slugify($("#station-slug").value||name);if(!name||!slug)throw new Error("Add a station name and URL.");
    const avatar=await artwork($("#station-avatar").files[0],"avatar"),banner=await artwork($("#station-banner").files[0],"banner");
-   const payload={owner_id:user.id,name,slug,description:$("#station-description").value.trim(),genre:$("#station-genre").value,is_published:$("#station-published").checked,updated_at:new Date().toISOString()};
+   const payload={owner_id:user.id,name,slug,description:$("#station-description").value.trim(),genre:$("#station-genre").value,is_published:$("#station-published").checked,separator_mode:$("#separator-mode").value,song_separator_overlap_ms:Number($("#song-separator-overlap").value)||0,separator_song_overlap_ms:Number($("#separator-song-overlap").value)||0,song_fade_in_ms:Number($("#song-fade").value)||0,separator_fade_in_ms:Number($("#separator-fade-in").value)||0,separator_fade_out_ms:Number($("#separator-fade-out").value)||0,updated_at:new Date().toISOString()};
    if(avatar)payload.avatar_url=avatar;if(banner)payload.banner_url=banner;
    let stationId=editing?.id;
    if(editing){const {error}=await supabaseClient.from("nemawashi_radio_stations").update(payload).eq("id",stationId);if(error)throw error;}
@@ -76,6 +78,8 @@ document.addEventListener("DOMContentLoaded", async () => {
    for(const [table,rows] of [["nemawashi_radio_station_songs",songRows],["nemawashi_radio_station_artists",artistRows],["nemawashi_radio_station_specials",specialRows],["nemawashi_radio_artist_highlights",highlightRows]]){
     if(!rows.length)continue;const {error}=await supabaseClient.from(table).insert(rows);if(error)throw error;
    }
+   if(editing){const keep=selected("existing-separators");const {error:offError}=await supabaseClient.from("nemawashi_radio_separators").update({enabled:false}).eq("station_id",stationId);if(offError)throw offError;if(keep.length){const {error:onError}=await supabaseClient.from("nemawashi_radio_separators").update({enabled:true}).eq("station_id",stationId).in("id",keep);if(onError)throw onError;}}
+   for(const file of [...($("#station-separators").files||[])]){if(!/\.wav$/i.test(file.name))throw new Error("Separators must be WAV files.");const packed=await packSeparator(file),path=user.id+"/"+stationId+"/"+crypto.randomUUID()+".seperator";const {error:upError}=await supabaseClient.storage.from("nemawashi-radio-separators").upload(path,packed.blob,{contentType:"application/octet-stream",upsert:false});if(upError)throw upError;const {error:rowError}=await supabaseClient.from("nemawashi_radio_separators").insert({station_id:stationId,title:file.name.replace(/\.wav$/i,""),storage_path:path,duration_seconds:packed.duration,sort_order:Date.now()});if(rowError)throw rowError;}
    dialog.close();resetForm();await loadStations();
   }catch(e){setError(e.message||"Unable to save this station.");}
   finally{button.disabled=false;button.textContent="Save station";}
