@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="Manage the radio stations that power Clear.">
+<title>Nemawashi Radio</title><link rel="icon" href="../images/nemawashi-favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="radio.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html"><img src="../images/nemawashi-logo.png" alt="Nemawashi"></a><div class="top-actions"><span id="account-status">Checking account…</span><a href="../login.html" id="login-link">Sign in</a></div></header>
+<main>
+<section class="intro"><div class="intro-copy"><span class="eyebrow">NEMAWASHI · MUSIC SERVICES</span><h1>Nemawashi <em>Radio</em></h1><p>The station system behind Clear. Create a station, shape its sound, and decide which artists and demos take the spotlight.</p><div class="intro-actions"><button class="primary" id="create-station">Create a station <span>＋</span></button><a class="secondary" href="https://clear.hrmnx.site">Open Clear ↗</a></div></div><div class="intro-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="radio-disc"><span>NR</span></div></div></section>
+<section class="station-section"><div class="section-head"><div><span class="eyebrow">YOUR BROADCASTS</span><h2>Radio stations</h2></div><span id="station-count">Loading…</span></div><div id="station-grid" class="station-grid"><div class="loading">Loading radio stations…</div></div></section>
+<section class="info-strip"><div><strong>One system, every station.</strong><p>Stations published here appear on the Clear home page.</p></div><div><strong>Artist highlights</strong><p>Schedule an In-Home Artist to be featured on a specific day of the week.</p></div><div><strong>Special DEMs</strong><p>Add extra demos as limited radio specials without changing your regular rotation.</p></div></section>
+</main>
+<footer><span>Nemawashi Radio</span><span>Operated by Nemawashi · Hrmnx Entertainment</span></footer>
+<dialog id="station-dialog"><form id="station-form">
+<div class="dialog-head"><div><span class="eyebrow">STATION SETUP</span><h2 id="dialog-title">Create a station</h2></div><button type="button" class="close" id="close-dialog" aria-label="Close">×</button></div>
+<label>Station name<input id="station-name" maxlength="80" required placeholder="e.g. Clear FM"></label>
+<label>Station URL<input id="station-slug" maxlength="80" required placeholder="clear-fm"></label>
+<label>Description<textarea id="station-description" rows="3" maxlength="500" placeholder="What should listeners expect?"></textarea></label>
+<div class="two-col"><label>Genre<select id="station-genre"><option>Mixed</option><option>Pop</option><option>K-pop</option><option>R&B</option><option>Hip-hop</option><option>Electronic</option><option>Indie</option><option>Rock</option><option>Ballad</option><option>Instrumental</option><option>Other</option></select></label><label class="publish-label"><span>Publish station</span><input id="station-published" type="checkbox"></label></div>
+<div class="two-col upload-row"><label>Profile picture<input id="station-avatar" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Banner<input id="station-banner" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<div class="picker-block"><div class="picker-heading"><strong>Choose songs</strong><span>These songs form the station's rotation.</span></div><div id="song-options" class="option-grid"><p class="muted">Loading songs…</p></div></div>
+<div class="picker-block"><div class="picker-heading"><strong>In-Home Artists</strong><span>Choose which artists the station plays.</span></div><div id="artist-options" class="option-grid"><p class="muted">Loading artists…</p></div></div>
+<div class="picker-block"><div class="picker-heading"><strong>Special DEMs</strong><span>Optional extra demos featured as a special.</span></div><div id="dem-options" class="option-grid"><p class="muted">Loading DEMs…</p></div></div>
+<div class="picker-block"><div class="picker-heading"><strong>Artist of the day</strong><span>Choose which artists are highlighted on each day.</span></div><div id="highlight-options" class="highlight-list"></div></div>
+<p class="form-error" id="form-error" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" id="cancel-station">Cancel</button><button type="submit" class="primary" id="save-station">Save station</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/supabase.js"></script><script src="radio.js"></script>
+</body></html>
