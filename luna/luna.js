@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="tutorial-meta">
             <span>${(tutorial.slides || []).length} slide${(tutorial.slides || []).length === 1 ? "" : "s"}</span>
             <div class="card-actions">
-              ${tutorial.status === "published" ? `<a class="edit-button" href="https://luna.hrmnx.site/${encodeURIComponent(tutorial.service_slug || "clear")}/tutorial/?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
+              ${tutorial.status === "published" ? `<a class="edit-button" href="https://luna.hrmnx.site/${encodeURIComponent(tutorial.service_slug || "clear")}/tutorial?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
               <button class="edit-button" type="button" data-edit="${tutorial.id}">Edit</button>
               <button type="button" data-delete="${tutorial.id}">Delete</button>
             </div>
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       button.addEventListener("click", async () => {
         const tutorial = tutorials.find((item) => item.slug === button.dataset.copyLink);
         const service = tutorial?.service_slug || "clear";
-        const url = new URL(`/${encodeURIComponent(service)}/tutorial/`, "https://luna.hrmnx.site");
+        const url = new URL(`/${encodeURIComponent(service)}/tutorial`, "https://luna.hrmnx.site");
         url.searchParams.set("slug", button.dataset.copyLink);
         try {
           await navigator.clipboard.writeText(url.href);
