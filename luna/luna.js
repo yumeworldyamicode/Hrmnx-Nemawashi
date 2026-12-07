@@ -90,6 +90,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     editing = null;
     $("#editor-title").textContent = "Create a tutorial";
     $("#tutorial-slug").disabled = false;
+    delete $("#tutorial-slug").dataset.touched;
     $("#tutorial-service").value = "clear";
     $("#tutorial-status").value = "draft";
     setError("");
@@ -153,7 +154,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function loadTutorials() {
     const { data, error } = await supabaseClient.from("nemawashi_luna_tutorials")
-      .select("*, slides:nemawashi_luna_slides(id,sort_order)")
+      .select("*, slides:nemawashi_luna_slides(*)")
       .order("updated_at", { ascending: false });
     if (error) throw error;
     tutorials = data || [];
