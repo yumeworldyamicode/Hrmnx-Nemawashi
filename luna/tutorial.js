@@ -58,14 +58,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     const go = target => target?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     document.getElementById("begin-tutorial").addEventListener("click",()=>go(viewer.querySelector(".slide")));
     document.getElementById("restart-tutorial").addEventListener("click",()=>go(document.getElementById("slide-start")));
-    viewer.querySelectorAll("[data-next]").forEach(button=>button.addEventListener("click",()=>{
-      const index=Number(button.dataset.next);
-      go(index===slides.length-1?document.getElementById("slide-end"):viewer.querySelectorAll(".slide")[index+1]);
-    }));
-    viewer.querySelectorAll("[data-prev"]).forEach(button=>button.addEventListener("click",()=>{
-      const index=Number(button.dataset.prev);
-      go(index===0?document.getElementById("slide-start"):viewer.querySelectorAll(".slide")[index-1]);
-    }));
+    viewer.querySelectorAll("[data-next]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.next);
+        const target = index === slides.length - 1
+          ? document.getElementById("slide-end")
+          : viewer.querySelectorAll(".slide")[index + 1];
+        go(target);
+      });
+    });
+    viewer.querySelectorAll("[data-prev]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const index = Number(button.dataset.prev);
+        const target = index === 0
+          ? document.getElementById("slide-start")
+          : viewer.querySelectorAll(".slide")[index - 1];
+        go(target);
+      });
+    });
     sections.forEach(section => observer.observe(section));
   } catch (error) {
     state.textContent = error.message || "Unable to load this tutorial.";
