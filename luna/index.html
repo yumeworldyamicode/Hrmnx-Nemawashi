@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Create and manage Luna tutorials for Hrmnx services.">
+  <title>Nemawashi Luna</title>
+  <link rel="icon" href="../images/nemawashi-favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="luna.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html"><img src="../images/nemawashi-logo.png" alt="Nemawashi"></a>
+    <div class="top-actions"><span id="account-status">Checking account…</span><a id="login-link" href="../login.html">Sign in</a></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">NEMAWASHI · KNOWLEDGE SERVICES</span>
+        <h1>Nemawashi <em>Luna</em></h1>
+        <p>Build clear, visual tutorials for every Hrmnx service. Arrange each slide, add helpful steps and text, and choose the visual theme that fits.</p>
+        <button class="primary" id="new-tutorial">Create a tutorial <span>＋</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="halo halo-one"></div><div class="halo halo-two"></div><div class="moon"><span>luna.</span></div></div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <div class="section-head">
+        <div><span class="eyebrow">YOUR LIBRARY</span><h2>Tutorials</h2></div>
+        <span id="tutorial-count">Loading…</span>
+      </div>
+      <div class="tutorial-grid" id="tutorial-grid"><div class="loading">Loading tutorials…</div></div>
+    </section>
+
+    <section class="editor" id="editor" hidden>
+      <div class="editor-heading">
+        <div><span class="eyebrow">TUTORIAL EDITOR</span><h2 id="editor-title">Create a tutorial</h2><p>Build the tutorial one slide at a time.</p></div>
+        <button class="icon-button" id="close-editor" type="button" aria-label="Close editor">×</button>
+      </div>
+      <form id="tutorial-form">
+        <div class="metadata-card">
+          <div class="form-grid">
+            <label class="field">Tutorial title<input id="tutorial-title" maxlength="140" required placeholder="e.g. Creating your first playlist"></label>
+            <label class="field">URL slug<input id="tutorial-slug" maxlength="100" required placeholder="creating-your-first-playlist"></label>
+            <label class="field">Hrmnx service<select id="tutorial-service"><option value="clear">Clear</option><option value="nemawashi">Nemawashi</option><option value="kiki">KiKi</option><option value="indesign">InDesign Music</option><option value="yuubin">Yuubin</option></select></label>
+            <label class="field">Publication status<select id="tutorial-status"><option value="draft">Save as draft</option><option value="published">Publish tutorial</option></select></label>
+            <label class="field field-wide">Short description<textarea id="tutorial-summary" rows="2" maxlength="320" placeholder="A short introduction shown in Luna's tutorial library."></textarea></label>
+          </div>
+        </div>
+
+        <div class="slides-heading">
+          <div><span class="eyebrow">THE PRESENTATION</span><h3>Tutorial slides</h3><p>Each slide can have text, an optional step, and one image.</p></div>
+          <button type="button" class="secondary" id="add-slide">＋ Add slide</button>
+        </div>
+        <div class="slide-editor-list" id="slide-editor-list"></div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="save-bar"><span id="save-hint">Changes are saved to the shared Luna library.</span><div><button type="button" class="secondary" id="cancel-edit">Cancel</button><button type="submit" class="primary" id="save-tutorial">Save tutorial</button></div></div>
+      </form>
+    </section>
+  </main>
+
+  <footer><span>Nemawashi Luna</span><span>Operated by Nemawashi · Hrmnx Entertainment</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="luna.js"></script>
+</body>
+</html>
