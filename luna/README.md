@@ -5,7 +5,7 @@ Nemawashi Luna is the staff-only tutorial authoring workspace served at `nemawas
 ## Tutorial authoring
 
 - Create and edit tutorials for Hrmnx services, beginning with Clear.
-- Save tutorials as drafts or publish them.
+- Save tutorials as drafts or publish them. Published tutorials receive a public shareable URL at `tutorial.html?slug=<slug>`.
 - Build a tutorial from ordered slides.
 - Each slide supports a heading, body text, an optional numbered step, one image, image placement (left or right), and an appearance theme (Clear or Luna).
 - Reorder slides, remove slides, replace images, and edit text at any time.
@@ -24,5 +24,6 @@ The schema and RLS policies are in `database/nemawashi-luna.sql`. Published tuto
 
 - `index.html` - workspace and tutorial editor
 - `luna.css` - Nemawashi-styled interface
-- `luna.js` - authentication, slide editing, uploads, and persistence
+- `luna.js` - authentication, slide editing, uploads, persistence, and published-link controls
+- `tutorial.html`, `tutorial.css`, `tutorial.js` - public tutorial presentation with vertical slide navigation
 - `database/nemawashi-luna.sql` - database and storage setup
