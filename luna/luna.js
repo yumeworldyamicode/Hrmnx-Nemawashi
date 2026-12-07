@@ -322,6 +322,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (direction === "down" && card.nextElementSibling) slideList.insertBefore(card.nextElementSibling, card);
       refreshSlideNumbers();
     } else if (event.target.closest("[data-remove-image-button]")) {
+      event.preventDefault();
+      event.stopPropagation();
       card.dataset.removeImage = "true";
       card.dataset.imageUrl = "";
       const preview = $(".image-preview", card);
