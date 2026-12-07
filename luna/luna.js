@@ -148,10 +148,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     $$("[data-edit]", grid).forEach((button) => {
       button.addEventListener("click", () => openEditor(tutorials.find((item) => item.id === button.dataset.edit)));
     });
-    $("[data-delete]", grid).forEach((button) => {
+    $$("[data-delete]", grid).forEach((button) => {
       button.addEventListener("click", () => deleteTutorial(button.dataset.delete));
     });
-    $("[data-copy-link]", grid).forEach((button) => {
+    $$("[data-copy-link]", grid).forEach((button) => {
       button.addEventListener("click", async () => {
         const tutorial = tutorials.find((item) => item.slug === button.dataset.copyLink);
         const service = tutorial?.service_slug || "clear";
