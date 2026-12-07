@@ -153,7 +153,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     $("[data-copy-link]", grid).forEach((button) => {
       button.addEventListener("click", async () => {
-        const url = new URL("tutorial.html", window.location.href);
+        const tutorial = tutorials.find((item) => item.slug === button.dataset.copyLink);
+        const service = tutorial?.service_slug || "clear";
+        const url = new URL(`/${encodeURIComponent(service)}/tutorial/`, "https://luna.hrmnx.site");
         url.searchParams.set("slug", button.dataset.copyLink);
         try {
           await navigator.clipboard.writeText(url.href);
