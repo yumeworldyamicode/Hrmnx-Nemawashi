@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="tutorial-meta">
             <span>${(tutorial.slides || []).length} slide${(tutorial.slides || []).length === 1 ? "" : "s"}</span>
             <div class="card-actions">
-              ${tutorial.status === "published" ? `<a class="edit-button" href="tutorial.html?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial ↗</a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
+              ${tutorial.status === "published" ? `<a class="edit-button" href="https://luna.hrmnx.site/${encodeURIComponent(tutorial.service_slug || "clear")}/tutorial/?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial ↗</a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
               <button class="edit-button" type="button" data-edit="${tutorial.id}">Edit</button>
               <button type="button" data-delete="${tutorial.id}">Delete</button>
             </div>
