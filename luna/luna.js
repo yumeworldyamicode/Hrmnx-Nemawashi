@@ -137,6 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="tutorial-meta">
             <span>${(tutorial.slides || []).length} slide${(tutorial.slides || []).length === 1 ? "" : "s"}</span>
             <div class="card-actions">
+              ${tutorial.status === "published" ? `<a class="edit-button" href="tutorial.html?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial ↗</a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
               <button class="edit-button" type="button" data-edit="${tutorial.id}">Edit</button>
               <button type="button" data-delete="${tutorial.id}">Delete</button>
             </div>
@@ -147,8 +148,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     $$("[data-edit]", grid).forEach((button) => {
       button.addEventListener("click", () => openEditor(tutorials.find((item) => item.id === button.dataset.edit)));
     });
-    $$("[data-delete]", grid).forEach((button) => {
+    $("[data-delete]", grid).forEach((button) => {
       button.addEventListener("click", () => deleteTutorial(button.dataset.delete));
+    });
+    $("[data-copy-link]", grid).forEach((button) => {
+      button.addEventListener("click", async () => {
+        const url = new URL("tutorial.html", window.location.href);
+        url.searchParams.set("slug", button.dataset.copyLink);
+        try {
+          await navigator.clipboard.writeText(url.href);
+          button.textContent = "Copied!";
+          setTimeout(() => { button.textContent = "Copy link"; }, 1800);
+        } catch {
+          window.prompt("Copy this tutorial link:", url.href);
+        }
+      });
     });
   }
 
