@@ -324,7 +324,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else if (event.target.closest("[data-remove-image-button]")) {
       card.dataset.removeImage = "true";
       card.dataset.imageUrl = "";
-      card.dataset.imagePath = "";
       const preview = $(".image-preview", card);
       preview.hidden = true;
       preview.removeAttribute("src");
