@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     viewer.innerHTML = `
       <div class="progress"><span id="progress-fill"></span></div>
       <section class="intro" id="slide-start"><div class="intro-inner">
-        <span class="eyebrow">${escapeHtml(serviceNames[tutorial.service_slug] || tutorial.service_slugi} · NEMAWASHI LUNA</span>
+        <span class="eyebrow">${escapeHtml(serviceNames[tutorial.service_slug] || tutorial.service_slug || "Hrmnx")} · NEMAWASHI LUNA</span>
         <h1>${escapeHtml(tutorial.title)}</h1>
         <p>${escapeHtml(tutorial.summary || "A step-by-step guide from Nemawashi Luna.")}</p>
         <div class="controls"><button type="button" id="begin-tutorial">Start tutorial ${icon("down")}</button></div>
