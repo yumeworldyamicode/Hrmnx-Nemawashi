@@ -195,7 +195,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         summary: $("#tutorial-summary").value.trim(),
         service_slug: $("#tutorial-service").value,
         status: $("#tutorial-status").value,
-        created_by: user.id,
         updated_at: new Date().toISOString()
       };
 
@@ -206,7 +205,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (error) throw error;
       } else {
         const { data, error } = await supabaseClient.from("nemawashi_luna_tutorials")
-          .insert(tutorialPayload).select("id").single();
+          .insert({ ...tutorialPayload, created_by: user.id }).select("id").single();
         if (error) throw error;
         tutorialId = data.id;
       }
