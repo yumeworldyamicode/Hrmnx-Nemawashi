@@ -25,8 +25,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div class="slide-editor-head">
           <span class="slide-index">SLIDE <b>${String(index + 1).padStart(2, "0")}</b></span>
           <div class="slide-controls">
-            <button type="button" data-move="up" aria-label="Move slide up" ${index === 0 ? "disabled" : ""}>↑</button>
-            <button type="button" data-move="down" aria-label="Move slide down" ${index === total - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" data-move="up" aria-label="Move slide up" ${index === 0 ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+            <button type="button" data-move="down" aria-label="Move slide down" ${index === total - 1 ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></button>
             <button type="button" data-remove-slide>Remove</button>
           </div>
         </div>
@@ -137,7 +137,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           <div class="tutorial-meta">
             <span>${(tutorial.slides || []).length} slide${(tutorial.slides || []).length === 1 ? "" : "s"}</span>
             <div class="card-actions">
-              ${tutorial.status === "published" ? `<a class="edit-button" href="https://luna.hrmnx.site/${encodeURIComponent(tutorial.service_slug || "clear")}/tutorial/?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial ↗</a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
+              ${tutorial.status === "published" ? `<a class="edit-button" href="https://luna.hrmnx.site/${encodeURIComponent(tutorial.service_slug || "clear")}/tutorial/?slug=${encodeURIComponent(tutorial.slug)}" target="_blank" rel="noopener">View tutorial <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a><button type="button" data-copy-link="${escapeHtml(tutorial.slug)}">Copy link</button>` : ""}
               <button class="edit-button" type="button" data-edit="${tutorial.id}">Edit</button>
               <button type="button" data-delete="${tutorial.id}">Delete</button>
             </div>
