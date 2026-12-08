@@ -199,6 +199,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     const uploadedPaths = [];
     const oldPathsToRemove = [];
     try {
+      // Refresh and verify the Supabase session immediately before any write.
+      // The workspace can remain visually signed in after its access token expires;
+      // without a current bearer token Postgres sees auth.uid() as null.
+      const { data: refreshedAuth, error: refreshError } = await supabaseClient.auth.refreshSession();
+      if (refreshError) throw new Error("Your Nemawashi session could not be refreshed. Please copy your tutorial text, sign in again, and retry.");
+      if (!refreshedAuth?.session?.access_token || !refreshedAuth?.user?.id) {
+        throw new Error("Your Nemawashi session has expired. Please copy your tutorial text, sign in again, and retry.");
+      }
+      user = refreshedAuth.user;
+
+      const { data: verifiedAuth, error: verifyError } = await supabaseClient.auth.getUser(refreshedAuth.session.access_token);
+      if (verifyError || !verifiedAuth?.user?.id || verifiedAuth.user.id !== user.id) {
+        throw new Error("Supabase could not verify your active account. Please copy your tutorial text, sign in again, and retry.");
+      }
+
       const title = $("#tutorial-title").value.trim();
       const slug = slugify($("#tutorial-slug").value || title);
       const slideCards = $$(".slide-editor", slideList);
