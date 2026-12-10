@@ -2388,9 +2388,7 @@ function renderMessage(
                     ${
                         cleanContent
                             ? `
-                                <div class="message-bubble message-own-bubble">
-                                    ${escapeHtml(cleanContent)}
-                                </div>
+                                <div class="message-bubble message-own-bubble">${escapeHtml(cleanContent)}</div>
                             `
                             : ""
                     }
@@ -2501,9 +2499,7 @@ function renderMessage(
                 ${
                     cleanContent
                         ? `
-                            <div class="message-bubble message-other-bubble">
-                                ${escapeHtml(cleanContent)}
-                            </div>
+                            <div class="message-bubble message-other-bubble">${escapeHtml(cleanContent)}</div>
                         `
                         : ""
                 }
