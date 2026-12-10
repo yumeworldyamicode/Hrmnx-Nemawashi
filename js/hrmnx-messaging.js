@@ -2,6 +2,8 @@
 (function(){
 "use strict";
 var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+// Remove accidental indentation around message text while preserving intentional line breaks.
+var cleanMessageText=function(v){return String(v==null?"":v).replace(/\r\n?/g,"\n").split("\n").map(function(line){return line.replace(/^[\t \u00a0]+|[\t \u00a0]+$/g,"");}).join("\n").trim();};
 var db=function(){return window.supabaseClient;};
 var user=null,profiles=[],rows=[],spaces=[],shareRows=[],readRows=[],category="personal",targetId=null,host=null,channel=null;
 var appSlug=document.body.dataset.hrmnxApp||(location.pathname.indexOf("/app/indesign/")>=0?"indesign":"nemawashi");
@@ -26,12 +28,12 @@ async function updates(){
 function toast(m){
  if(!m||m.sender_id===user.id||(m.category==="personal"&&m.recipient_id!==user.id))return;
  var stack=document.querySelector(".hx-toast-stack");if(!stack){stack=document.createElement("div");stack.className="hx-toast-stack";document.body.appendChild(stack);}
- var b=document.createElement("button");b.className="hx-toast";b.innerHTML="<strong>"+esc(m.category==="space"?"Space message":m.category==="business"?"Business message":"Personal message")+"</strong><small>"+esc(String(m.content||"").slice(0,120))+"</small>";
+ var b=document.createElement("button");b.className="hx-toast";b.innerHTML="<strong>"+esc(m.category==="space"?"Space message":m.category==="business"?"Business message":"Personal message")+"</strong><small>"+esc(cleanMessageText(m.content).slice(0,120))+"</small>";
  b.onclick=function(){mini(m);b.remove();};stack.appendChild(b);setTimeout(function(){b.remove();},9000);
 }
 function mini(m){
  var old=document.querySelector(".hx-mini");if(old)old.remove();var p=document.createElement("section");p.className="hx-mini";
- p.innerHTML='<header class="hx-mini-head"><strong>Quick chat</strong><button type="button">×</button></header><div class="hx-mini-list"><article class="hx-message">'+esc(m.content||"")+'</article></div><form class="hx-mini-compose"><input maxlength="4000" placeholder="Write a reply…" autocomplete="off"><button>Send</button></form>';
+ p.innerHTML='<header class="hx-mini-head"><strong>Quick chat</strong><button type="button">×</button></header><div class="hx-mini-list"><article class="hx-message">'+esc(cleanMessageText(m.content))+'</article></div><form class="hx-mini-compose"><input maxlength="4000" placeholder="Write a reply…" autocomplete="off"><button>Send</button></form>';
  p.querySelector(".hx-mini-head button").onclick=function(){p.remove();};
  p.querySelector("form").onsubmit=async function(e){e.preventDefault();var input=p.querySelector("input"),v=input.value.trim();if(!v)return;var payload={sender_id:user.id,content:v},r;if(m.category==="personal"){payload.recipient_id=m.sender_id;r=await db().from("nemawashi_direct_messages").insert(payload);}else if(m.category==="space"){r=await db().from("nemawashi_messages").insert({user_id:user.id,space_id:m.space_id,content:v});}else{payload.category="business";r=await db().from("hrmnx_messages").insert(payload);}if(r.error){alert(r.error.message);return;}p.remove();};
  document.body.appendChild(p);
