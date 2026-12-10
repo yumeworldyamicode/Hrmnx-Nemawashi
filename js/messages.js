@@ -2258,7 +2258,7 @@ function renderMessage(
      * Clean whitespace.
      */
     const cleanContent = String(message.content || "")
-        .replace(/^[ \t]+|[ \t]+$/gm, "")
+        .replace(/^\s+|\s+$/gu, "")
         .trim();
 
     let sameDay = false;
