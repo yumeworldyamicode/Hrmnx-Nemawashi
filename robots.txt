@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard.html
+Disallow: /messages.html
+Disallow: /yuubin.html
+Disallow: /login.html
+Disallow: /signup.html
+Disallow: /app/indesign/dashboard.html
+Disallow: /app/indesign/producer-workspace.html
+Disallow: /app/seiunsecret/admin/
+
+Sitemap: https://nemawashi.hrmnx.site/sitemap.xml
