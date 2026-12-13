@@ -136,7 +136,7 @@ end; $$;
 
 -- Keep OCO distribution mirrored into Clear using the canonical artist ID.
 create or replace function public.oco_sync_clear_catalogue()
-returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $function$
 begin
   if new.status = 'distributed' and (tg_op = 'INSERT' or old.status is distinct from new.status) then
     insert into public.in_music_home_songs(id,artist_id,release_id,title,dem_slug,synced_lyrics,oco_track_id,oco_release_id)
