@@ -69,6 +69,10 @@ begin
   end if;
 end $$;
 
+-- These are trigger-only SECURITY DEFINER functions, not public RPC endpoints.
+revoke execute on function public.in_music_generate_home_artist_songs() from public, anon, authenticated;
+revoke execute on function public.oco_sync_clear_catalogue() from public, anon, authenticated;
+
 -- Update the unified search index to source artist identities from public.artists.
 create or replace view public.shimei_archive_search with (security_invoker = true) as
  SELECT 'person'::text AS category_id, 'profiles'::text AS source_table,
