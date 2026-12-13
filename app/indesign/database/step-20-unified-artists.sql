@@ -67,6 +67,54 @@ begin
   end if;
 end $$;
 
+-- Update the unified search index to source artist identities from public.artists.
+create or replace view public.shimei_archive_search as
+ SELECT 'person'::text AS category_id, 'profiles'::text AS source_table,
+    p.id::text AS source_record_id,
+    COALESCE(NULLIF(p.display_name, ''::text), p.username) AS display_title,
+    COALESCE(p.username, ''::text) AS display_subtitle,
+    COALESCE(p.bio, ''::text) AS summary, NULL::text AS entry_url
+   FROM profiles p WHERE p.profile_type = 'user'::text
+UNION ALL
+ SELECT 'story'::text, 'kiki_news_posts'::text, n.id::text, n.title,
+    COALESCE(n.subtitle, ''::text), ''::text, NULL::text
+   FROM kiki_news_posts n WHERE n.is_published = true
+UNION ALL
+ SELECT 'post'::text, 'posts'::text, po.id::text,
+    COALESCE(NULLIF(po.title, ''::text), 'KiKi post #'::text || po.id::text),
+    COALESCE(p.username, ''::text), "left"(po.content, 240), NULL::text
+   FROM posts po LEFT JOIN profiles p ON p.id = po.author_id
+UNION ALL
+ SELECT 'demo'::text, 'indesign_dems'::text, d.id::text, d.title, d.artist,
+    COALESCE(d.description, ''::text), NULL::text
+   FROM indesign_dems d
+  WHERE d.visibility = 'public'::text AND d.is_public = true
+    AND (d.scheduled_at IS NULL OR d.scheduled_at <= now())
+UNION ALL
+ SELECT 'demo'::text, 'song_demos'::text, sd.id::text, sd.title,
+    COALESCE(a.name, ''::text), sd.demo_type, NULL::text
+   FROM song_demos sd LEFT JOIN artists a ON a.id = sd.artist_id
+  WHERE sd.visibility = 'public'::text
+    AND sd.status = ANY (ARRAY['published'::text,'poll_active'::text,'poll_ended'::text,'under_review'::text,'approved'::text,'released'::text])
+UNION ALL
+ SELECT 'artist'::text, 'artists'::text, a.id::text, a.name,
+    COALESCE(a.in_home_artist_type,''::text), COALESCE(a.description,''::text), NULL::text
+   FROM artists a WHERE a.is_in_home_artist = true AND a.in_home_is_active = true
+UNION ALL
+ SELECT 'songwriter'::text, 'profiles'::text, p.id::text,
+    COALESCE(NULLIF(p.display_name, ''::text), p.username),
+    COALESCE(p.username, ''::text), COALESCE(p.bio, ''::text), NULL::text
+   FROM profiles p WHERE p.profile_type = ANY (ARRAY['songwriter'::text,'composer'::text])
+UNION ALL
+ SELECT 'song'::text, 'in_music_home_songs'::text, s.id::text, s.title,
+    a.name, COALESCE(s.dem_slug, ''::text), NULL::text
+   FROM in_music_home_songs s JOIN artists a ON a.id = s.artist_id
+UNION ALL
+ SELECT 'album'::text, 'in_music_home_releases'::text, r.id::text, r.title,
+    a.name, COALESCE(r.description, ''::text), NULL::text
+   FROM in_music_home_releases r JOIN artists a ON a.id = r.artist_id
+  WHERE lower(r.release_type) = ANY (ARRAY['album'::text,'full album'::text]);
+
 -- Remove old UUID constraints before replacing the FK columns.
 alter table public.in_music_home_artist_credits drop constraint in_music_home_artist_credits_home_artist_id_fkey;
 alter table public.in_music_home_artist_credits drop constraint in_music_home_artist_credits_dem_slug_home_artist_id_credit_key;
@@ -203,52 +251,4 @@ with check (
 -- The former table is no longer an identity source; its UUIDs are retained on artists.
 drop table public.in_music_home_artists;
 
-commit;-- Update the unified search index to source artist identities from public.artists.
-create or replace view public.shimei_archive_search as
- SELECT 'person'::text AS category_id, 'profiles'::text AS source_table,
-    p.id::text AS source_record_id,
-    COALESCE(NULLIF(p.display_name, ''::text), p.username) AS display_title,
-    COALESCE(p.username, ''::text) AS display_subtitle,
-    COALESCE(p.bio, ''::text) AS summary, NULL::text AS entry_url
-   FROM profiles p WHERE p.profile_type = 'user'::text
-UNION ALL
- SELECT 'story'::text, 'kiki_news_posts'::text, n.id::text, n.title,
-    COALESCE(n.subtitle, ''::text), ''::text, NULL::text
-   FROM kiki_news_posts n WHERE n.is_published = true
-UNION ALL
- SELECT 'post'::text, 'posts'::text, po.id::text,
-    COALESCE(NULLIF(po.title, ''::text), 'KiKi post #'::text || po.id::text),
-    COALESCE(p.username, ''::text), "left"(po.content, 240), NULL::text
-   FROM posts po LEFT JOIN profiles p ON p.id = po.author_id
-UNION ALL
- SELECT 'demo'::text, 'indesign_dems'::text, d.id::text, d.title, d.artist,
-    COALESCE(d.description, ''::text), NULL::text
-   FROM indesign_dems d
-  WHERE d.visibility = 'public'::text AND d.is_public = true
-    AND (d.scheduled_at IS NULL OR d.scheduled_at <= now())
-UNION ALL
- SELECT 'demo'::text, 'song_demos'::text, sd.id::text, sd.title,
-    COALESCE(a.name, ''::text), sd.demo_type, NULL::text
-   FROM song_demos sd LEFT JOIN artists a ON a.id = sd.artist_id
-  WHERE sd.visibility = 'public'::text
-    AND sd.status = ANY (ARRAY['published'::text,'poll_active'::text,'poll_ended'::text,'under_review'::text,'approved'::text,'released'::text])
-UNION ALL
- SELECT 'artist'::text, 'artists'::text, a.id::text, a.name,
-    COALESCE(a.in_home_artist_type,''::text), COALESCE(a.description,''::text), NULL::text
-   FROM artists a WHERE a.is_in_home_artist = true AND a.in_home_is_active = true
-UNION ALL
- SELECT 'songwriter'::text, 'profiles'::text, p.id::text,
-    COALESCE(NULLIF(p.display_name, ''::text), p.username),
-    COALESCE(p.username, ''::text), COALESCE(p.bio, ''::text), NULL::text
-   FROM profiles p WHERE p.profile_type = ANY (ARRAY['songwriter'::text,'composer'::text])
-UNION ALL
- SELECT 'song'::text, 'in_music_home_songs'::text, s.id::text, s.title,
-    a.name, COALESCE(s.dem_slug, ''::text), NULL::text
-   FROM in_music_home_songs s JOIN artists a ON a.id = s.artist_id
-UNION ALL
- SELECT 'album'::text, 'in_music_home_releases'::text, r.id::text, r.title,
-    a.name, COALESCE(r.description, ''::text), NULL::text
-   FROM in_music_home_releases r JOIN artists a ON a.id = r.artist_id
-  WHERE lower(r.release_type) = ANY (ARRAY['album'::text,'full album'::text]);
-
-
+commit;
