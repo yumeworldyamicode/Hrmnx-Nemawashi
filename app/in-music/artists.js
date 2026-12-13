@@ -7,7 +7,7 @@ const client=window.supabaseClient,root=document.getElementById("im-home-artists
 if(!root)return;
 try{
  const [{data:artists,error:a},{data:songs,error:s}]=await Promise.all([
-  client.from("in_music_home_artists").select("id,artist_name").eq("is_active",true).order("artist_name"),
+  client.from("artists").select("id,artist_name:name").eq("is_in_home_artist",true).eq("in_home_is_active",true).order("artist_name"),
   client.from("in_music_home_songs").select("artist_id,title,dem_slug").order("created_at",{ascending:false})
  ]);
  if(a)throw a;if(s)throw s;
