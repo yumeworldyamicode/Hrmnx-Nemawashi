@@ -11,8 +11,8 @@ create table if not exists public.nemawashi_radio_station_songs (
 );
 create table if not exists public.nemawashi_radio_station_artists (
  id uuid primary key default gen_random_uuid(), station_id uuid not null references public.nemawashi_radio_stations(id) on delete cascade,
- home_artist_id uuid not null references public.in_music_home_artists(id) on delete cascade, enabled boolean not null default true,
- unique(station_id,home_artist_id)
+ artist_id bigint not null references public.artists(id) on delete cascade, enabled boolean not null default true,
+ unique(station_id,artist_id)
 );
 create table if not exists public.nemawashi_radio_station_specials (
  id uuid primary key default gen_random_uuid(), station_id uuid not null references public.nemawashi_radio_stations(id) on delete cascade,
@@ -21,8 +21,8 @@ create table if not exists public.nemawashi_radio_station_specials (
 );
 create table if not exists public.nemawashi_radio_artist_highlights (
  id uuid primary key default gen_random_uuid(), station_id uuid not null references public.nemawashi_radio_stations(id) on delete cascade,
- home_artist_id uuid not null references public.in_music_home_artists(id) on delete cascade,
- day_of_week smallint not null check(day_of_week between 0 and 6), unique(station_id,home_artist_id,day_of_week)
+ artist_id bigint not null references public.artists(id) on delete cascade,
+ day_of_week smallint not null check(day_of_week between 0 and 6), unique(station_id,artist_id,day_of_week)
 );
 create index if not exists idx_nm_radio_stations_owner on public.nemawashi_radio_stations(owner_id);
 create index if not exists idx_nm_radio_stations_public on public.nemawashi_radio_stations(is_published,updated_at desc);
