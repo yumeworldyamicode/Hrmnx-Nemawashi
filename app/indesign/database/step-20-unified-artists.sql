@@ -151,6 +151,55 @@ begin
   return new;
 end $function$;
 
+-- Remove obsolete policy dependencies on the former home-artist table.
+drop policy if exists "Verified artists can create their Clear profile" on public.clear_artist_profiles;
+create policy "Verified artists can create their Clear profile"
+on public.clear_artist_profiles for insert to authenticated
+with check (
+ user_id=(select auth.uid()) and (
+  exists(select 1 from public.in_music_verified_artists v where v.user_id=(select auth.uid()) and v.verified=true and lower(trim(both '-' from regexp_replace(v.artist_name,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.artist_users au join public.artists a on a.id=au.artist_id where au.user_id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.profile_type in ('artist','producer') and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.indesign_producer_submissions ps join public.profiles p on p.id=ps.submitter_id where ps.submitter_id=(select auth.uid()) and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p join public.artists a on lower(p.username)=lower(a.slug) where p.id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+ )
+);
+drop policy if exists "Artists can update their own Clear profile" on public.clear_artist_profiles;
+create policy "Artists can update their own Clear profile"
+on public.clear_artist_profiles for update to authenticated
+using (
+ user_id=(select auth.uid()) and (
+  exists(select 1 from public.in_music_verified_artists v where v.user_id=(select auth.uid()) and v.verified=true and lower(trim(both '-' from regexp_replace(v.artist_name,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.artist_users au join public.artists a on a.id=au.artist_id where au.user_id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.profile_type in ('artist','producer') and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.indesign_producer_submissions ps join public.profiles p on p.id=ps.submitter_id where ps.submitter_id=(select auth.uid()) and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p join public.artists a on lower(p.username)=lower(a.slug) where p.id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+ )
+)
+with check (
+ user_id=(select auth.uid()) and (
+  exists(select 1 from public.in_music_verified_artists v where v.user_id=(select auth.uid()) and v.verified=true and lower(trim(both '-' from regexp_replace(v.artist_name,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.artist_users au join public.artists a on a.id=au.artist_id where au.user_id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.profile_type in ('artist','producer') and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.indesign_producer_submissions ps join public.profiles p on p.id=ps.submitter_id where ps.submitter_id=(select auth.uid()) and lower(trim(both '-' from regexp_replace(p.username,'[^a-zA-Z0-9]+','-','g')))=clear_artist_profiles.artist_slug)
+  or exists(select 1 from public.profiles p join public.artists a on lower(p.username)=lower(a.slug) where p.id=(select auth.uid()) and a.slug=clear_artist_profiles.artist_slug)
+ )
+);
+drop policy if exists "Artists can upload own Clear artwork" on storage.objects;
+create policy "Artists can upload own Clear artwork"
+on storage.objects for insert to authenticated
+with check (
+ bucket_id='clear-artist-artwork'
+ and (storage.foldername(name))[1]=(select auth.uid())::text
+ and (
+  exists(select 1 from public.in_music_verified_artists v where v.user_id=(select auth.uid()) and v.verified=true)
+  or exists(select 1 from public.artist_users au where au.user_id=(select auth.uid()))
+  or exists(select 1 from public.indesign_producer_submissions ps where ps.submitter_id=(select auth.uid()))
+  or exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.profile_type in ('artist','producer'))
+  or exists(select 1 from public.profiles p join public.artists a on lower(p.username)=lower(a.slug) where p.id=(select auth.uid()))
+ )
+);
+
 -- The former table is no longer an identity source; its UUIDs are retained on artists.
 drop table public.in_music_home_artists;
 
