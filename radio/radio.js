@@ -7,8 +7,8 @@ document.addEventListener("DOMContentLoaded", async () => {
  const setError=m=>errorBox.textContent=m||"";
  async function loadSources(){
   const [a,s,d]=await Promise.all([
-   supabaseClient.from("in_music_home_artists").select("id,artist_name,slug").eq("is_active",true).order("artist_name"),
-   supabaseClient.from("in_music_home_songs").select("id,title,home_artist_id,dem_slug").order("title"),
+   supabaseClient.from("artists").select("id,artist_name:name,slug").eq("is_in_home_artist",true).eq("in_home_is_active",true).order("artist_name"),
+   supabaseClient.from("in_music_home_songs").select("id,title,artist_id,dem_slug").order("title"),
    supabaseClient.from("indesign_dems").select("slug,title,artist").eq("is_public",true).eq("visibility","public").order("title")
   ]);
   if(a.error)throw a.error;if(s.error)throw s.error;if(d.error)throw d.error;
@@ -38,9 +38,9 @@ function renderSeparators(items){const box=$("#separator-list");if(!box)return;b
    $("#dialog-title").textContent="Edit station";$("#station-name").value=station.name;$("#station-slug").value=station.slug;$("#station-slug").disabled=true;
    $("#station-description").value=station.description||"";$("#station-genre").value=station.genre||"Mixed";$("#station-published").checked=station.is_published;$("#separator-mode").value=station.separator_mode||"random";$("#song-separator-overlap").value=station.song_separator_overlap_ms||0;$("#separator-song-overlap").value=station.separator_song_overlap_ms||0;$("#song-fade").value=station.song_fade_in_ms||0;$("#separator-fade-in").value=station.separator_fade_in_ms||0;$("#separator-fade-out").value=station.separator_fade_out_ms||0;renderSeparators(station.separators||[]);
    (station.songs||[]).forEach(x=>{const el=form.querySelector('input[name="songs"][value="'+CSS.escape(x.song_id)+'"]');if(el)el.checked=x.enabled;});
-   (station.artists||[]).forEach(x=>{const el=form.querySelector('input[name="artists"][value="'+CSS.escape(x.home_artist_id)+'"]');if(el)el.checked=x.enabled;});
+   (station.artists||[]).forEach(x=>{const el=form.querySelector('input[name="artists"][value="'+CSS.escape(x.artist_id)+'"]');if(el)el.checked=x.enabled;});
    (station.specials||[]).forEach(x=>{const el=form.querySelector('input[name="specials"][value="'+CSS.escape(x.dem_slug)+'"]');if(el)el.checked=x.enabled;});
-   (station.highlights||[]).forEach(x=>{const el=form.querySelector('input[name="highlight"][data-artist="'+CSS.escape(x.home_artist_id)+'"][value="'+x.day_of_week+'"]');if(el)el.checked=true;});
+   (station.highlights||[]).forEach(x=>{const el=form.querySelector('input[name="highlight"][data-artist="'+CSS.escape(x.artist_id)+'"][value="'+x.day_of_week+'"]');if(el)el.checked=true;});
   }
   dialog.showModal();
  }
@@ -72,9 +72,9 @@ function renderSeparators(items){const box=$("#separator-list");if(!box)return;b
    ];
    const deleted=await Promise.all(operations);const failed=deleted.find(x=>x.error);if(failed)throw failed.error;
    const songRows=selected("songs").map((song_id,i)=>({station_id:stationId,song_id,sort_order:i}));
-   const artistRows=selected("artists").map(home_artist_id=>({station_id:stationId,home_artist_id}));
+   const artistRows=selected("artists").map(artist_id=>({station_id:stationId,artist_id}));
    const specialRows=selected("specials").map(dem_slug=>({station_id:stationId,dem_slug,label:"Special DEM"}));
-   const highlightRows=[...form.querySelectorAll('input[name="highlight"]:checked')].map(x=>({station_id:stationId,home_artist_id:x.dataset.artist,day_of_week:Number(x.value)}));
+   const highlightRows=[...form.querySelectorAll('input[name="highlight"]:checked')].map(x=>({station_id:stationId,artist_id:x.dataset.artist,day_of_week:Number(x.value)}));
    for(const [table,rows] of [["nemawashi_radio_station_songs",songRows],["nemawashi_radio_station_artists",artistRows],["nemawashi_radio_station_specials",specialRows],["nemawashi_radio_artist_highlights",highlightRows]]){
     if(!rows.length)continue;const {error}=await supabaseClient.from(table).insert(rows);if(error)throw error;
    }
