@@ -151,7 +151,10 @@ begin
   return new;
 end $function$;
 
--- Update the unified search index to source artist identities from public.artists.
+-- The former table is no longer an identity source; its UUIDs are retained on artists.
+drop table public.in_music_home_artists;
+
+commit;-- Update the unified search index to source artist identities from public.artists.
 create or replace view public.shimei_archive_search as
  SELECT 'person'::text AS category_id, 'profiles'::text AS source_table,
     p.id::text AS source_record_id,
@@ -199,7 +202,4 @@ UNION ALL
    FROM in_music_home_releases r JOIN artists a ON a.id = r.artist_id
   WHERE lower(r.release_type) = ANY (ARRAY['album'::text,'full album'::text]);
 
--- The former table is no longer an identity source; its UUIDs are retained on artists.
-drop table public.in_music_home_artists;
 
-commit;
