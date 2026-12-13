@@ -70,7 +70,7 @@ begin
 end $$;
 
 -- Update the unified search index to source artist identities from public.artists.
-create or replace view public.shimei_archive_search as
+create or replace view public.shimei_archive_search with (security_invoker = true) as
  SELECT 'person'::text AS category_id, 'profiles'::text AS source_table,
     p.id::text AS source_record_id,
     COALESCE(NULLIF(p.display_name, ''::text), p.username) AS display_title,
