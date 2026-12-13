@@ -26,6 +26,8 @@ set is_in_home_artist = true,
 from public.in_music_home_artists h
 where a.slug = h.slug;
 
+alter table public.artists alter column in_home_artist_type set default 'solo';
+
 alter table public.artists
   add constraint artists_in_home_artist_type_check
   check (in_home_artist_type is null or in_home_artist_type in ('solo','group'));
