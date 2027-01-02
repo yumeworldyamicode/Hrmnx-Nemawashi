@@ -1,0 +1,14 @@
+name = "artest-ai"
+main = "artest-ai-worker.js"
+compatibility_date = "2027-01-02"
+
+routes = [
+  { pattern = "nemawashi.hrmnx.site/api/artest/*", zone_name = "hrmnx.site" }
+]
+
+[vars]
+SUPABASE_URL = "https://bftgnubawqwvpbqkldpm.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_Uoky_Y8iSnzCu0wOa5_y-w_McGOJcJ4"
+
+[ai]
+binding = "AI"
