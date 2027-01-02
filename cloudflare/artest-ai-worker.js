@@ -26,7 +26,10 @@ export default {
       if ((url.pathname === "/api/artest/estimate" || url.pathname === "/api/artest/generate") && request.method === "POST") {
         const length = Number(request.headers.get("Content-Length") || 0);
         if (length > 16000) return json({ error: "Request is too large." }, 413, headers);
-        const body = await request.json().catch(() => null);
+        const rawBody = await request.text();
+        if (rawBody.length > 16000) return json({ error: "Request is too large." }, 413, headers);
+        let body = null;
+        try { body = JSON.parse(rawBody); } catch {}
         const prompt = buildPrompt(body);
         if (!prompt) return json({ error: "Artist information is incomplete." }, 400, headers);
         const estimatedTokens = Math.ceil((prompt.length / 3) * 1.2);
